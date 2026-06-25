@@ -1,1 +1,2 @@
-# Bio-Interactive
+# Bio-Interactive Site que fizemos no 3 ano do ensino medio Tecnico em Ciência de dados.
+O site na homepage tem um mapa com fotos fixadas mostrando as especies de cada lugar já tiradas e tem um sistema de pontos e level dependendo de quantas fotos vc tira.
