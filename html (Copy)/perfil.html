@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil — Bio Interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde: #1a6b3c;
+            --verde-claro: #2d9e5f;
+            --verde-pale: #e8f5ed;
+            --verde-dark: #0f4224;
+            --branco: #FFFFFF;
+            --creme: #f7f4ef;
+            --cinza-100: #f0ede8;
+            --cinza-400: #b0aa9f;
+            --cinza-700: #4a4540;
+            --cinza-900: #1c1a17;
+            --amarelo: #f9d84a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--creme); color: var(--cinza-900); min-height: 100vh; }
+
+        /* ── HEADER ── */
+        header {
+            background: var(--verde-dark);
+            color: var(--branco);
+            padding: 0 32px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 16px rgba(10,40,20,.4);
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .header-icon {
+            width: 38px; height: 38px;
+            background: rgba(255,255,255,.12);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px;
+        }
+        .brand-text h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.45rem; font-weight: 800;
+            letter-spacing: -.3px; line-height: 1;
+        }
+        .brand-text p { font-size: .72rem; opacity: .65; font-weight: 500; margin-top: 2px; }
+        .header-nav { display: flex; align-items: center; gap: 12px; }
+
+        .btn-voltar {
+            display: flex; align-items: center; gap: 7px;
+            background: rgba(255,255,255,.1);
+            border: 1.5px solid rgba(255,255,255,.18);
+            color: white;
+            padding: 7px 15px;
+            border-radius: 9px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .82rem; font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s;
+        }
+        .btn-voltar:hover { background: rgba(255,255,255,.18); }
+
+        .btn-level {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,.08);
+            border: 1.5px solid rgba(255,255,255,.15);
+            border-radius: 10px; padding: 6px 14px;
+            cursor: pointer; transition: background .2s;
+        }
+        .level-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+        .level-label { font-size: .62rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.45); line-height: 1; }
+        .level-value { font-size: .8rem; font-weight: 700; color: var(--amarelo); line-height: 1; }
+        .level-bar-wrap { width: 48px; height: 4px; background: rgba(255,255,255,.12); border-radius: 4px; overflow: hidden; }
+        .level-bar { height: 100%; width: 62%; background: linear-gradient(90deg, #f9d84a, #f4a800); border-radius: 4px; }
+
+        /* ── CAPA + PERFIL ── */
+        .cover {
+            height: 200px;
+            background: linear-gradient(135deg, #0f4224 0%, #1a6b3c 50%, #2d9e5f 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .cover-pattern {
+            position: absolute; inset: 0;
+            background-image: radial-gradient(circle at 20% 50%, rgba(255,255,255,.04) 1px, transparent 1px),
+                              radial-gradient(circle at 80% 20%, rgba(255,255,255,.06) 1px, transparent 1px);
+            background-size: 40px 40px, 60px 60px;
+        }
+        .cover-emojis {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            gap: 32px; opacity: .12; font-size: 52px; letter-spacing: 8px;
+            pointer-events: none;
+        }
+
+        .profile-area {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: flex-end;
+            gap: 24px;
+            margin-top: -48px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .avatar-wrap {
+            position: relative; flex-shrink: 0;
+        }
+        .avatar {
+            width: 96px; height: 96px;
+            background: var(--verde-dark);
+            border-radius: 50%;
+            border: 4px solid var(--creme);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.18);
+        }
+        .avatar-level {
+            position: absolute; bottom: 2px; right: 2px;
+            width: 26px; height: 26px;
+            background: var(--amarelo);
+            border-radius: 50%;
+            border: 2px solid var(--creme);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 800; color: #7a5500;
+        }
+
+        .profile-info { padding-bottom: 6px; flex: 1; }
+        .profile-info h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.55rem; font-weight: 800; line-height: 1.1;
+        }
+        .profile-handle { font-size: .82rem; color: var(--cinza-400); margin-top: 3px; }
+        .profile-bio { font-size: .85rem; color: var(--cinza-700); margin-top: 6px; max-width: 380px; line-height: 1.5; }
+
+        .profile-actions { display: flex; gap: 10px; padding-bottom: 6px; }
+        .btn-editar {
+            background: var(--verde);
+            color: white; border: none;
+            padding: 8px 18px; border-radius: 9px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .82rem; font-weight: 600;
+            cursor: pointer; transition: background .2s, transform .15s;
+        }
+        .btn-editar:hover { background: var(--verde-dark); transform: translateY(-1px); }
+        .btn-compartilhar {
+            background: transparent;
+            border: 1.5px solid var(--cinza-100);
+            color: var(--cinza-700);
+            padding: 8px 16px; border-radius: 9px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .82rem; font-weight: 500;
+            cursor: pointer; transition: border-color .2s;
+        }
+        .btn-compartilhar:hover { border-color: var(--verde-claro); color: var(--verde); }
+
+        /* ── STATS RÁPIDOS ── */
+        .profile-stats {
+            display: flex;
+            gap: 0;
+            background: var(--branco);
+            border: 1.5px solid var(--cinza-100);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.05);
+        }
+        .pstat {
+            flex: 1; padding: 18px 16px;
+            text-align: center;
+            border-right: 1px solid var(--cinza-100);
+        }
+        .pstat:last-child { border-right: none; }
+        .pstat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem; font-weight: 800;
+            color: var(--verde); line-height: 1;
+        }
+        .pstat-label {
+            font-size: .68rem; font-weight: 600;
+            color: var(--cinza-400); text-transform: uppercase;
+            letter-spacing: .06em; margin-top: 4px;
+        }
+
+        /* ── XP / LEVEL ── */
+        .xp-card {
+            background: var(--verde-dark);
+            border-radius: 14px;
+            padding: 20px 24px;
+            color: white;
+            margin-bottom: 28px;
+            display: flex; align-items: center; gap: 24px;
+        }
+        .xp-left { flex: 1; }
+        .xp-title { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-bottom: 6px; }
+        .xp-level {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem; font-weight: 800;
+            color: var(--amarelo); margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .xp-bar-wrap { background: rgba(255,255,255,.12); border-radius: 6px; height: 8px; overflow: hidden; }
+        .xp-bar {
+            height: 100%; width: 62%;
+            background: linear-gradient(90deg, #f9d84a, #f4a800);
+            border-radius: 6px;
+            transition: width 1s ease;
+        }
+        .xp-sub { font-size: .72rem; color: rgba(255,255,255,.5); margin-top: 5px; }
+        .xp-badges { display: flex; gap: 10px; }
+        .xp-badge {
+            width: 44px; height: 44px;
+            background: rgba(255,255,255,.1);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; border: 1px solid rgba(255,255,255,.12);
+            cursor: pointer; transition: background .2s;
+            title: "";
+        }
+        .xp-badge:hover { background: rgba(255,255,255,.2); }
+        .xp-badge.locked { opacity: .35; filter: grayscale(1); }
+
+        /* ── TABS ── */
+        .tabs {
+            display: flex; gap: 4px;
+            border-bottom: 2px solid var(--cinza-100);
+            margin-bottom: 24px;
+        }
+        .tab-btn {
+            padding: 10px 18px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .85rem; font-weight: 600;
+            color: var(--cinza-400); background: none; border: none;
+            cursor: pointer; border-bottom: 2px solid transparent;
+            margin-bottom: -2px; transition: color .2s, border-color .2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .tab-btn.active { color: var(--verde); border-bottom-color: var(--verde); }
+        .tab-btn:hover:not(.active) { color: var(--cinza-700); }
+        .tab-count {
+            background: var(--cinza-100);
+            border-radius: 10px; padding: 1px 7px;
+            font-size: .7rem; color: var(--cinza-700);
+        }
+        .tab-btn.active .tab-count { background: var(--verde-pale); color: var(--verde); }
+
+        /* ── PAINEL TABS ── */
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ── GALERIA ── */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 16px;
+        }
+        .gallery-card {
+            background: var(--branco);
+            border: 1.5px solid var(--cinza-100);
+            border-radius: 12px;
+            overflow: hidden; cursor: pointer;
+            transition: border-color .2s, box-shadow .2s, transform .2s;
+        }
+        .gallery-card:hover {
+            border-color: var(--verde-claro);
+            box-shadow: 0 6px 20px rgba(45,158,95,.14);
+            transform: translateY(-3px);
+        }
+        .card-img {
+            width: 100%; aspect-ratio: 4/3;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.6rem; background: var(--verde-pale);
+        }
+        .card-body { padding: 10px 14px 12px; }
+        .card-user { font-size: .72rem; color: var(--cinza-400); font-weight: 500; }
+        .card-loc { font-size: .82rem; color: var(--verde); font-weight: 600; margin-top: 2px; }
+        .card-tags { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+        .tag {
+            font-size: .65rem; font-weight: 600;
+            padding: 2px 7px; border-radius: 12px;
+            background: var(--verde-pale); color: var(--verde-dark);
+        }
+
+        /* ── AMIGOS ── */
+        .amigos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .amigo-card {
+            background: var(--branco);
+            border: 1.5px solid var(--cinza-100);
+            border-radius: 14px;
+            padding: 18px 16px;
+            display: flex; align-items: center; gap: 14px;
+            cursor: pointer;
+            transition: border-color .2s, box-shadow .2s, transform .2s;
+        }
+        .amigo-card:hover {
+            border-color: var(--verde-claro);
+            box-shadow: 0 4px 16px rgba(45,158,95,.12);
+            transform: translateY(-2px);
+        }
+        .amigo-avatar {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: var(--verde-pale);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+            border: 2px solid var(--cinza-100);
+        }
+        .amigo-info { flex: 1; min-width: 0; }
+        .amigo-name { font-weight: 700; font-size: .9rem; color: var(--cinza-900); }
+        .amigo-handle { font-size: .72rem; color: var(--cinza-400); margin-top: 1px; }
+        .amigo-level {
+            font-size: .7rem; font-weight: 600; color: #8a6500;
+            background: #fff7d6; padding: 2px 8px; border-radius: 10px;
+            margin-top: 5px; display: inline-block;
+        }
+        .amigo-stats { font-size: .7rem; color: var(--cinza-400); margin-top: 3px; }
+        .btn-seguir {
+            background: var(--verde-pale); color: var(--verde);
+            border: 1.5px solid #c4e0ce;
+            padding: 5px 12px; border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .75rem; font-weight: 600;
+            cursor: pointer; flex-shrink: 0;
+            transition: background .2s;
+        }
+        .btn-seguir:hover { background: var(--verde); color: white; border-color: var(--verde); }
+        .btn-seguindo {
+            background: var(--verde); color: white;
+            border: 1.5px solid var(--verde);
+        }
+        .btn-seguindo:hover { background: #c0392b; border-color: #c0392b; }
+
+        /* ── CONQUISTAS ── */
+        .conquistas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+        }
+        .conquista-card {
+            background: var(--branco);
+            border: 1.5px solid var(--cinza-100);
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .conquista-card:not(.locked):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(0,0,0,.07);
+        }
+        .conquista-card.locked { opacity: .45; filter: grayscale(.8); }
+        .conquista-icon { font-size: 32px; margin-bottom: 8px; }
+        .conquista-name { font-weight: 700; font-size: .82rem; color: var(--cinza-900); margin-bottom: 4px; }
+        .conquista-desc { font-size: .72rem; color: var(--cinza-400); line-height: 1.4; }
+        .conquista-badge {
+            display: inline-block;
+            margin-top: 8px; padding: 2px 9px;
+            border-radius: 10px; font-size: .65rem; font-weight: 700;
+        }
+        .conquista-badge.ouro { background: #fff7d6; color: #8a6500; }
+        .conquista-badge.prata { background: #f0f0f0; color: #666; }
+        .conquista-badge.bloqueada { background: var(--cinza-100); color: var(--cinza-400); }
+
+        /* ── SEÇÃO VAZIA ── */
+        .empty-state {
+            text-align: center; padding: 56px 24px; color: var(--cinza-400);
+        }
+        .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+        .empty-state p { font-size: .9rem; }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--cinza-900);
+            padding: 20px 32px; text-align: center;
+            font-size: .75rem; color: rgba(255,255,255,.3);
+            margin-top: 48px;
+        }
+        footer strong { color: var(--verde-claro); }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="header-brand">
+        <div class="header-icon">🌿</div>
+        <div class="brand-text">
+            <h1>Bio Interactive</h1>
+            <p>Registros da natureza em tempo real</p>
+        </div>
+    </div>
+    <nav class="header-nav">
+        <a href="index.html" class="btn-voltar">← Voltar ao mapa</a>
+        <div class="btn-level">
+            <span style="font-size:16px">⭐</span>
+            <div class="level-info">
+                <span class="level-label">Level</span>
+                <!-- [JS-DADO] PRINT: nível do perfil -->
+<span class="level-value">7 — Naturalista</span>
+                <div class="level-bar-wrap"><div class="level-bar"></div></div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- CAPA -->
+<div class="cover">
+    <div class="cover-pattern"></div>
+    <div class="cover-emojis">🌿 🦜 🐆 🐬 🌱 🦦 🌿</div>
+</div>
+
+<!-- PERFIL -->
+<div class="profile-area">
+
+    <!-- CABEÇALHO DO PERFIL -->
+    <div class="profile-header">
+        <div class="avatar-wrap">
+            <div class="avatar">🌿</div>
+            <div class="avatar-level">7</div>
+        </div>
+        <div class="profile-info">
+            <!-- [JS-DADO] PRINT: nome do perfil -->
+<h2>João Naturalista</h2>
+            <!-- [JS-DADO] PRINT: usuário/handle do perfil -->
+<div class="profile-handle">@joao.bio · Membro desde Jan 2025</div>
+            <div class="profile-bio">Apaixonado pela biodiversidade brasileira 🌿 Registrando espécies pelo Cerrado, Pantanal e Amazônia.</div>
+        </div>
+        <div class="profile-actions">
+            <button class="btn-editar">✏️ Editar perfil</button>
+            <button class="btn-compartilhar">🔗 Compartilhar</button>
+        </div>
+    </div>
+
+    <!-- STATS RÁPIDOS -->
+    <div class="profile-stats">
+        <div class="pstat">
+            <!-- [JS-DADO] PRINT: estatística do perfil (5) -->
+<div class="pstat-num">5</div>
+            <div class="pstat-label">Registros</div>
+        </div>
+        <div class="pstat">
+            <!-- [JS-DADO] PRINT: estatística do perfil (12) -->
+<div class="pstat-num">12</div>
+            <div class="pstat-label">Amigos</div>
+        </div>
+        <div class="pstat">
+            <!-- [JS-DADO] PRINT: estatística do perfil (8) -->
+<div class="pstat-num">8</div>
+            <div class="pstat-label">Conquistas</div>
+        </div>
+        <div class="pstat">
+            <!-- [JS-DADO] PRINT: estatística do perfil (4) -->
+<div class="pstat-num">4</div>
+            <div class="pstat-label">Espécies únicas</div>
+        </div>
+        <div class="pstat">
+            <!-- [JS-DADO] PRINT: estatística do perfil (620) -->
+<div class="pstat-num">620</div>
+            <div class="pstat-label">XP total</div>
+        </div>
+    </div>
+
+    <!-- CARD XP -->
+    <div class="xp-card">
+        <div class="xp-left">
+            <div class="xp-title">Progresso de level</div>
+            <div class="xp-level">⭐ Nível 7 — Naturalista</div>
+            <div class="xp-bar-wrap"><div class="xp-bar" id="xpBar"></div></div>
+            <!-- [JS-DADO] PRINT: XP atual/próximo nível -->
+<div class="xp-sub">620 / 1000 XP · Próximo: <strong style="color:var(--amarelo)">Nível 8 — Explorador</strong></div>
+        </div>
+        <div class="xp-badges">
+            <div class="xp-badge" title="Primeiro registro">🥾</div>
+            <div class="xp-badge" title="5 registros">📸</div>
+            <div class="xp-badge" title="Ave registrada">🦜</div>
+            <div class="xp-badge locked" title="Bloqueado: 10 registros">🔍</div>
+            <div class="xp-badge locked" title="Bloqueado: Registro noturno">🌙</div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('registros', this)">
+            📸 Meus registros <!-- [JS-DADO] PRINT: contador da aba Meus registros -->
+<span class="tab-count">5</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('amigos', this)">
+            👥 Amigos <!-- [JS-DADO] PRINT: contador da aba Amigos -->
+<span class="tab-count">12</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('conquistas', this)">
+            🏅 Conquistas <!-- [JS-DADO] PRINT: contador da aba Conquistas -->
+<span class="tab-count">8</span>
+        </button>
+    </div>
+
+    <!-- TAB: REGISTROS -->
+    <div class="tab-panel active" id="tab-registros">
+        <div class="gallery-grid" id="galeriaGrid"></div>
+    </div>
+
+    <!-- TAB: AMIGOS -->
+    <div class="tab-panel" id="tab-amigos">
+        <div class="amigos-grid" id="amigosGrid"></div>
+    </div>
+
+    <!-- TAB: CONQUISTAS -->
+    <div class="tab-panel" id="tab-conquistas">
+        <div class="conquistas-grid" id="conquistasGrid"></div>
+    </div>
+
+</div>
+
+<footer>
+    <strong>Bio Interactive</strong> &bull; Plataforma de biodiversidade colaborativa &bull; 2026
+</footer>
+
+<script>
+// ── TABS ──────────────────────────────────────────────────────────────────
+function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+}
+
+// ── DADOS ─────────────────────────────────────────────────────────────────
+const REGISTROS = [
+    { id:1, especie:"Arara-azul",        emoji:"🦜", usuario:"@joao.bio", local:"Pantanal, MS",          tags:["ave","ameaçada","pantanal"],         cor:"#1a6b3c", rot:-4 },
+    { id:2, especie:"Onça-pintada",       emoji:"🐆", usuario:"@joao.bio", local:"Serra do Cipó, MG",     tags:["mamífero","ameaçada"],               cor:"#5a3a00", rot:3  },
+    { id:3, especie:"Boto-cor-de-rosa",   emoji:"🐬", usuario:"@joao.bio", local:"Rio Amazonas, AM",      tags:["mamífero","aquático","amazônia"],    cor:"#7a2a4a", rot:-2 },
+    { id:4, especie:"Capivara",           emoji:"🦦", usuario:"@joao.bio", local:"Parque Estadual, SP",   tags:["mamífero","semi-aquático"],          cor:"#4a3010", rot:5  },
+    { id:5, especie:"Tamanduá-bandeira",  emoji:"🐜", usuario:"@joao.bio", local:"Chapada Veadeiros, GO", tags:["mamífero","cerrado","ameaçada"],     cor:"#3a4a10", rot:-3 },
+];
+
+const AMIGOS = [
+    { nome:"Carla Silva",    handle:"@carla.silva",  emoji:"🦋", level:9,  titulo:"Explorador",  registros:23, seguindo:true  },
+    { nome:"Marcos Bio",     handle:"@marcos.bio",   emoji:"🐍", level:6,  titulo:"Observador",  registros:11, seguindo:false },
+    { nome:"Paula Wild",     handle:"@paula.wild",   emoji:"🌺", level:12, titulo:"Pesquisador", registros:47, seguindo:true  },
+    { nome:"BioBR",          handle:"@natureza.br",  emoji:"🌳", level:5,  titulo:"Iniciante",   registros:7,  seguindo:false },
+    { nome:"Ana Cerrado",    handle:"@ana.cerrado",  emoji:"🦎", level:8,  titulo:"Naturalista", registros:19, seguindo:true  },
+    { nome:"Pedro Pantanal", handle:"@pedro.panta",  emoji:"🐊", level:10, titulo:"Explorador",  registros:34, seguindo:false },
+    { nome:"Luana Floresta", handle:"@luana.flo",    emoji:"🦉", level:7,  titulo:"Naturalista", registros:15, seguindo:true  },
+    { nome:"Rafael Aqua",    handle:"@rafa.aqua",    emoji:"🐠", level:4,  titulo:"Iniciante",   registros:3,  seguindo:false },
+];
+
+const CONQUISTAS = [
+    { icon:"🥾", nome:"Primeiros passos",     desc:"Faça seu primeiro registro",              tier:"prata",   locked:false },
+    { icon:"📸", nome:"Fotógrafo da natureza", desc:"Registre 5 espécies diferentes",          tier:"prata",   locked:false },
+    { icon:"🦜", nome:"Passarinheiro",         desc:"Registre uma espécie de ave",             tier:"prata",   locked:false },
+    { icon:"🗺️", nome:"Desbravador",          desc:"Registre em 3 estados diferentes",        tier:"ouro",    locked:false },
+    { icon:"⭐", nome:"Naturalista",           desc:"Alcance o nível 7",                       tier:"ouro",    locked:false },
+    { icon:"🌙", nome:"Registro noturno",      desc:"Registre uma espécie após as 20h",        tier:"ouro",    locked:false },
+    { icon:"🔍", nome:"Observador dedicado",   desc:"Faça 10 registros",                       tier:"bloqueada",locked:true },
+    { icon:"🏔️", nome:"Explorador extremo",   desc:"Registre acima de 1000m de altitude",    tier:"bloqueada",locked:true },
+    { icon:"🌊", nome:"Mergulhador",           desc:"Registre uma espécie aquática profunda", tier:"bloqueada",locked:true },
+    { icon:"🦋", nome:"Colecionador",          desc:"Registre 20 espécies únicas",            tier:"bloqueada",locked:true },
+];
+
+// ── RENDER GALERIA ─────────────────────────────────────────────────────────
+const galeriaGrid = document.getElementById('galeriaGrid');
+REGISTROS.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'gallery-card';
+    card.innerHTML = `
+        <div class="card-img" style="background:${r.cor}18;"><span style="font-size:2.8rem">${r.emoji}</span></div>
+        <div class="card-body">
+            <div class="card-user">${r.usuario}</div>
+            <div class="card-loc">📍 ${r.local}</div>
+            <div class="card-tags">${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+    `;
+    galeriaGrid.appendChild(card);
+});
+
+// ── RENDER AMIGOS ──────────────────────────────────────────────────────────
+const amigosGrid = document.getElementById('amigosGrid');
+AMIGOS.forEach(a => {
+    const card = document.createElement('div');
+    card.className = 'amigo-card';
+    const btnClass = a.seguindo ? 'btn-seguir btn-seguindo' : 'btn-seguir';
+    const btnText  = a.seguindo ? 'Seguindo' : '+ Seguir';
+    card.innerHTML = `
+        <div class="amigo-avatar">${a.emoji}</div>
+        <div class="amigo-info">
+            <div class="amigo-name">${a.nome}</div>
+            <div class="amigo-handle">${a.handle}</div>
+            <span class="amigo-level">⭐ Nv.${a.level} — ${a.titulo}</span>
+            <div class="amigo-stats">${a.registros} registros</div>
+        </div>
+        <button class="${btnClass}" onclick="toggleSeguir(this)">${btnText}</button>
+    `;
+    amigosGrid.appendChild(card);
+});
+
+function toggleSeguir(btn) {
+    const seguindo = btn.classList.toggle('btn-seguindo');
+    btn.textContent = seguindo ? 'Seguindo' : '+ Seguir';
+}
+
+// ── RENDER CONQUISTAS ──────────────────────────────────────────────────────
+const conquistasGrid = document.getElementById('conquistasGrid');
+CONQUISTAS.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'conquista-card' + (c.locked ? ' locked' : '');
+    card.innerHTML = `
+        <div class="conquista-icon">${c.icon}</div>
+        <div class="conquista-name">${c.nome}</div>
+        <div class="conquista-desc">${c.desc}</div>
+        <span class="conquista-badge ${c.tier}">${c.locked ? '🔒 Bloqueada' : c.tier === 'ouro' ? '🥇 Ouro' : '🥈 Prata'}</span>
+    `;
+    conquistasGrid.appendChild(card);
+});
+
+// ── ANIMA XP BAR ──────────────────────────────────────────────────────────
+setTimeout(() => {
+    document.getElementById('xpBar').style.width = '62%';
+}, 300);
+</script>
+</body>
+</html>

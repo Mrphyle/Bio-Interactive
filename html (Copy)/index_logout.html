@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Interactive</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde: #1a6b3c;
+            --verde-claro: #2d9e5f;
+            --verde-pale: #e8f5ed;
+            --verde-dark: #0f4224;
+            --branco: #FFFFFF;
+            --creme: #f7f4ef;
+            --cinza-100: #f0ede8;
+            --cinza-400: #b0aa9f;
+            --cinza-700: #4a4540;
+            --cinza-900: #1c1a17;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--creme); color: var(--cinza-900); min-height: 100vh; }
+
+        /* HEADER */
+        header {
+            background: var(--verde-dark);
+            color: var(--branco);
+            padding: 0 32px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 16px rgba(10,40,20,.4);
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .header-icon {
+            width: 38px; height: 38px;
+            background: rgba(255,255,255,.12);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px;
+        }
+        .brand-text h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -.3px;
+            line-height: 1;
+        }
+        .brand-text p { font-size: .72rem; opacity: .65; font-weight: 500; margin-top: 2px; }
+
+        .header-nav { display: flex; align-items: center; gap: 12px; }
+
+        /* BADGE DE LEVEL */
+        .btn-level {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,.08);
+            border: 1.5px solid rgba(255,255,255,.15);
+            border-radius: 10px;
+            padding: 6px 14px;
+            cursor: pointer;
+            transition: background .2s, border-color .2s;
+        }
+        .btn-level:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.28); }
+        .level-icon {
+            font-size: 16px;
+            line-height: 1;
+        }
+        .level-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+        .level-label {
+            font-size: .62rem;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.45);
+            line-height: 1;
+        }
+        .level-value {
+            font-size: .8rem;
+            font-weight: 700;
+            color: #f9d84a;
+            line-height: 1;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .level-bar-wrap {
+            width: 48px; height: 4px;
+            background: rgba(255,255,255,.12);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .level-bar {
+            height: 100%;
+            width: 62%;
+            background: linear-gradient(90deg, #f9d84a, #f4a800);
+            border-radius: 4px;
+        }
+
+        /* BOTÃO PERFIL */
+        .btn-perfil {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--verde-claro);
+            color: var(--branco);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s, transform .15s;
+        }
+        .btn-perfil:hover { background: #1a8a4c; transform: translateY(-1px); }
+        .perfil-avatar {
+            width: 26px; height: 26px;
+            background: rgba(255,255,255,.25);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+        }
+
+        /* MODAL PERFIL */
+        .modal-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,.45);
+            z-index: 2000;
+            align-items: flex-start;
+            justify-content: flex-end;
+            padding: 76px 24px 0;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-card {
+            background: var(--branco);
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0,0,0,.22);
+            width: 260px;
+            overflow: hidden;
+            animation: slideDown .2s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header {
+            background: var(--verde-dark);
+            padding: 20px 20px 16px;
+            color: white;
+            display: flex; align-items: center; gap: 14px;
+        }
+        .modal-avatar {
+            width: 48px; height: 48px;
+            background: rgba(255,255,255,.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            border: 2px solid rgba(255,255,255,.35);
+        }
+        .modal-name { font-weight: 700; font-size: .95rem; }
+        .modal-handle { font-size: .72rem; opacity: .6; margin-top: 2px; }
+        .modal-body { padding: 16px 20px; }
+        .modal-level-row {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .modal-level-title { font-size: .72rem; font-weight: 600; color: var(--cinza-400); text-transform: uppercase; letter-spacing: .06em; }
+        .modal-level-badge {
+            background: #fff7d6;
+            color: #8a6500;
+            font-size: .75rem; font-weight: 700;
+            padding: 2px 10px; border-radius: 12px;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .modal-xp-bar-wrap {
+            background: var(--cinza-100); border-radius: 6px; height: 7px; overflow: hidden; margin-bottom: 4px;
+        }
+        .modal-xp-bar {
+            height: 100%; width: 62%;
+            background: linear-gradient(90deg, #f9d84a, #f4a800);
+            border-radius: 6px;
+        }
+        .modal-xp-label { font-size: .68rem; color: var(--cinza-400); margin-bottom: 14px; }
+        .modal-divider { border: none; border-top: 1px solid var(--cinza-100); margin: 0 0 12px; }
+        .modal-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 0; font-size: .84rem; font-weight: 500;
+            color: var(--cinza-700); cursor: pointer; border: none;
+            background: none; width: 100%; text-decoration: none;
+            transition: color .15s;
+        }
+        .modal-link:hover { color: var(--verde); }
+        .modal-link span { font-size: 16px; }
+
+        /* HERO BANNER */
+        .hero {
+            background: var(--verde-dark);
+            padding: 32px 32px 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .hero-text { color: var(--branco); padding-bottom: 28px; max-width: 420px; }
+        .hero-eyebrow {
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--verde-claro);
+            margin-bottom: 10px;
+        }
+        .hero-text h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.12;
+            margin-bottom: 12px;
+        }
+        .hero-text p { font-size: .9rem; opacity: .7; line-height: 1.6; }
+
+        .hero-stats { display: flex; gap: 28px; padding-bottom: 28px; }
+        .stat { text-align: right; }
+        .stat-num { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 800; color: var(--verde-claro); line-height: 1; }
+        .stat-label { font-size: .7rem; font-weight: 500; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; margin-top: 3px; }
+
+        /* MAPA */
+        .map-section {
+            background: var(--branco);
+            border: 1.5px solid var(--cinza-100);
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        }
+        .map-header {
+            background: var(--verde-pale);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1.5px solid #c4e0ce;
+        }
+        .map-header span {
+            font-weight: 600;
+            font-size: .88rem;
+            color: var(--verde-dark);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .map-badge {
+            background: var(--verde);
+            color: white;
+            font-size: .72rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+        #map { height: 480px; width: 100%; }
+
+        /* POLAROID MARKER STYLES — injetadas via JS como string */
+
+        /* GALERIA */
+        .gallery-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px 48px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .section-header h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--cinza-900);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .btn-upload {
+            background: var(--verde);
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 9px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s, transform .15s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .btn-upload:hover { background: var(--verde-dark); transform: translateY(-1px); }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+        }
+        .gallery-card {
+            background: var(--branco);
+            border: 1.5px solid var(--cinza-100);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color .2s, box-shadow .2s, transform .2s;
+        }
+        .gallery-card:hover {
+            border-color: var(--verde-claro);
+            box-shadow: 0 6px 20px rgba(45,158,95,.14);
+            transform: translateY(-3px);
+        }
+        .card-img {
+            width: 100%;
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            background: var(--verde-pale);
+        }
+        .card-body { padding: 10px 14px 12px; }
+        .card-user { font-size: .72rem; color: var(--cinza-400); font-weight: 500; }
+        .card-loc { font-size: .82rem; color: var(--verde); font-weight: 600; margin-top: 2px; }
+        .card-tags { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+        .tag {
+            font-size: .65rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 12px;
+            background: var(--verde-pale);
+            color: var(--verde-dark);
+            letter-spacing: .02em;
+        }
+
+        /* PERFIL MODAL SIMPLES */
+        footer {
+            background: var(--cinza-900);
+            padding: 20px 32px;
+            text-align: center;
+            font-size: .75rem;
+            color: rgba(255,255,255,.3);
+        }
+        footer strong { color: var(--verde-claro); }
+
+        /* LEAFLET POPUP OVERRIDE */
+        .leaflet-popup-content-wrapper {
+            border-radius: 10px !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,.2) !important;
+            padding: 0 !important;
+            overflow: hidden;
+        }
+        .leaflet-popup-content { margin: 0 !important; }
+        .leaflet-popup-tip { background: white !important; }
+
+        /* MODAL UPLOAD */
+        .up-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:4000; align-items:center; justify-content:center; }
+        .up-overlay.open { display:flex; }
+        .up-modal { background:var(--branco); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.3); width:520px; max-width:96vw; max-height:92vh; display:flex; flex-direction:column; overflow:hidden; animation:upPop .22s cubic-bezier(.34,1.56,.64,1); }
+        @keyframes upPop { from{opacity:0;transform:scale(.9) translateY(16px)} to{opacity:1;transform:scale(1) translateY(0)} }
+        .up-header { background:var(--verde-dark); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; color:white; flex-shrink:0; }
+        .up-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; display:flex; align-items:center; gap:8px; }
+        .up-close { width:32px; height:32px; background:rgba(255,255,255,.12); border:none; border-radius:8px; color:white; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s; }
+        .up-close:hover { background:rgba(255,255,255,.25); }
+        .up-body { padding:24px; overflow-y:auto; display:flex; flex-direction:column; gap:18px; }
+        .up-dropzone { border:2px dashed #c4e0ce; border-radius:14px; background:var(--verde-pale); padding:36px 24px; text-align:center; cursor:pointer; transition:border-color .2s,background .2s; position:relative; }
+        .up-dropzone:hover,.up-dropzone.dragover { border-color:var(--verde-claro); background:#d6efe1; }
+        .up-dropzone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+        .up-drop-icon { font-size:40px; margin-bottom:10px; }
+        .up-drop-title { font-weight:700; font-size:.95rem; color:var(--verde-dark); margin-bottom:4px; }
+        .up-drop-sub { font-size:.78rem; color:var(--cinza-400); }
+        .up-preview { display:none; width:100%; height:160px; border-radius:10px; object-fit:cover; margin-top:12px; border:2px solid var(--cinza-100); }
+        .up-preview.visible { display:block; }
+        .up-field { display:flex; flex-direction:column; gap:5px; }
+        .up-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--cinza-400); }
+        .up-input { border:1.5px solid var(--cinza-100); border-radius:10px; padding:10px 14px; font-family:'DM Sans',sans-serif; font-size:.88rem; color:var(--cinza-900); background:var(--creme); transition:border-color .2s; width:100%; }
+        .up-input:focus { outline:none; border-color:var(--verde-claro); }
+        .up-loc-row { display:flex; gap:8px; align-items:flex-end; }
+        .up-loc-row .up-input { flex:1; }
+        .up-loc-btn { width:42px; height:42px; flex-shrink:0; background:var(--verde-dark); border:none; border-radius:10px; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; transition:background .2s,transform .15s; }
+        .up-loc-btn:hover { background:var(--verde); transform:scale(1.07); }
+        .up-select { border:1.5px solid var(--cinza-100); border-radius:10px; padding:10px 14px; font-family:'DM Sans',sans-serif; font-size:.88rem; color:var(--cinza-900); background:var(--creme); cursor:pointer; transition:border-color .2s; width:100%; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b0aa9f' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+        .up-select:focus { outline:none; border-color:var(--verde-claro); }
+        .up-footer { padding:16px 24px; border-top:1.5px solid var(--cinza-100); display:flex; justify-content:flex-end; gap:10px; flex-shrink:0; background:var(--creme); }
+        .up-btn-cancel { background:none; border:1.5px solid var(--cinza-100); color:var(--cinza-700); padding:9px 22px; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:.85rem; font-weight:600; cursor:pointer; transition:border-color .2s; }
+        .up-btn-cancel:hover { border-color:var(--cinza-400); }
+        .up-btn-post { background:var(--verde); color:white; border:none; padding:9px 24px; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:.85rem; font-weight:700; cursor:pointer; transition:background .2s,transform .15s; display:flex; align-items:center; gap:7px; }
+        .up-btn-post:hover { background:var(--verde-dark); transform:translateY(-1px); }
+
+        /* MODAL MAPA LOCALIZAÇÃO */
+        .loc-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:5000; align-items:center; justify-content:center; }
+        .loc-overlay.open { display:flex; }
+        .loc-modal { background:var(--branco); border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,.35); width:680px; max-width:97vw; display:flex; flex-direction:column; overflow:hidden; animation:upPop .22s cubic-bezier(.34,1.56,.64,1); }
+        .loc-header { background:var(--verde-dark); padding:18px 24px; display:flex; align-items:center; justify-content:space-between; color:white; flex-shrink:0; }
+        .loc-header-left { display:flex; flex-direction:column; gap:3px; }
+        .loc-header-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; display:flex; align-items:center; gap:8px; }
+        .loc-header-sub { font-size:.75rem; color:rgba(255,255,255,.6); }
+        .loc-close { width:32px; height:32px; background:rgba(255,255,255,.12); border:none; border-radius:8px; color:white; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .2s; }
+        .loc-close:hover { background:rgba(255,255,255,.25); }
+        #locMap { height:420px; width:100%; }
+        .loc-footer { padding:14px 24px; border-top:1.5px solid var(--cinza-100); display:flex; align-items:center; justify-content:space-between; background:var(--creme); flex-shrink:0; gap:12px; }
+        .loc-selected { font-size:.8rem; color:var(--cinza-700); display:flex; align-items:center; gap:6px; flex:1; min-width:0; }
+        .loc-selected b { color:var(--verde); font-weight:600; }
+        .loc-btn-confirm { background:var(--verde); color:white; border:none; padding:9px 22px; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:.85rem; font-weight:700; cursor:pointer; transition:background .2s,transform .15s; display:flex; align-items:center; gap:6px; }
+        .loc-btn-confirm:hover { background:var(--verde-dark); transform:translateY(-1px); }
+        .loc-btn-confirm:disabled { background:var(--cinza-400); cursor:not-allowed; transform:none; }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="header-brand">
+        <div class="header-icon">🌿</div>
+        <div class="brand-text">
+            <h1>Bio Interactive</h1>
+            <p>Registros da natureza em tempo real</p>
+        </div>
+    </div>
+    <nav class="header-nav">
+        <a href="login.html" class="btn-perfil" style="text-decoration:none;">
+            <div class="perfil-avatar">👤</div>
+            Login
+        </a>
+    </nav>
+</header>
+
+<!-- sem modal de perfil no logout -->
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-text">
+        <div class="hero-eyebrow">🌍 Plataforma de biodiversidade</div>
+        <h2>Registre.<br>Compartilhe.<br>Conecte o mundo.</h2>
+        <p>Fotografe a natureza ao seu redor e fixe suas descobertas no mapa. Cada imagem vira uma polaroid, cada lugar uma história.</p>
+    </div>
+    <div class="hero-stats">
+        <div class="stat">
+            <!-- [JS-DADO] PRINT: estatística dinâmica (1.4k) -->
+<div class="stat-num">1.4k</div>
+            <div class="stat-label">Registros</div>
+        </div>
+        <div class="stat">
+            <!-- [JS-DADO] PRINT: estatística dinâmica (92) -->
+<div class="stat-num">92</div>
+            <div class="stat-label">Espécies</div>
+        </div>
+        <div class="stat">
+            <!-- [JS-DADO] PRINT: estatística dinâmica (380) -->
+<div class="stat-num">380</div>
+            <div class="stat-label">Usuários</div>
+        </div>
+    </div>
+</div>
+
+<!-- MAPA -->
+<div class="map-section">
+    <div class="map-header">
+        <span>📍 Mapa de avistamentos</span>
+        <span class="map-badge" id="mapBadge">5 registros exibidos</span>
+    </div>
+    <div id="map"></div>
+</div>
+
+<!-- GALERIA -->
+<div class="gallery-section">
+    <div class="section-header">
+        <h3>📸 Imagens postadas</h3>
+        <button class="btn-upload" onclick="window.location.href='login.html'">🔑 Entre para postar</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+</div>
+
+<!-- ═══════════ MODAL UPLOAD ═══════════ -->
+<div class="up-overlay" id="modalUpload" onclick="fecharUpload(event)">
+    <div class="up-modal" onclick="event.stopPropagation()">
+
+        <div class="up-header">
+            <div class="up-title">📸 Postar imagem</div>
+            <button class="up-close" onclick="fecharUpload()">✕</button>
+        </div>
+
+        <div class="up-body">
+
+            <!-- DROP ZONE -->
+            <div class="up-dropzone" id="dropzone"
+                ondragover="event.preventDefault(); this.classList.add('dragover')"
+                ondragleave="this.classList.remove('dragover')"
+                ondrop="handleDrop(event)">
+                <!-- [JS-DADO] INPUT: arquivo/imagem enviado -->
+<input type="file" accept="image/*" onchange="handleFile(this.files[0])">
+                <div class="up-drop-icon">☁️</div>
+                <div class="up-drop-title">Arraste ou clique para selecionar arquivo</div>
+                <div class="up-drop-sub">PNG, JPG, WEBP — até 20 MB</div>
+                <img class="up-preview" id="upPreview" src="" alt="preview">
+            </div>
+
+            <!-- ESPÉCIE -->
+            <div class="up-field">
+                <label class="up-label">🌿 Nome da espécie</label>
+                <!-- [JS-DADO] INPUT: espécie registrada -->
+<input class="up-input" id="upEspecie" type="text" placeholder="Ex: Arara-azul, Onça-pintada, Ipê-amarelo…">
+            </div>
+
+            <!-- TIPO DE ESPÉCIE (filtro) -->
+            <div class="up-field">
+                <label class="up-label">🔖 Tipo de espécie</label>
+                <select class="up-select" id="upTipo">
+                    <option value="" disabled selected>Selecione o tipo…</option>
+                    <optgroup label="🐾 Fauna">
+                        <option value="ave">🦜 Ave</option>
+                        <option value="mamifero">🦁 Mamífero</option>
+                        <option value="reptil">🦎 Réptil</option>
+                        <option value="anfibio">🐸 Anfíbio</option>
+                        <option value="peixe">🐟 Peixe</option>
+                        <option value="inseto">🦋 Inseto</option>
+                        <option value="aracnideo">🕷️ Arácnideo</option>
+                        <option value="aquatico">🐠 Aquático</option>
+                    </optgroup>
+                    <optgroup label="🌱 Flora">
+                        <option value="arvore">🌳 Árvore</option>
+                        <option value="flor">🌸 Flor</option>
+                        <option value="fungo">🍄 Fungo</option>
+                        <option value="planta">🌿 Planta</option>
+                        <option value="cacto">🌵 Cacto</option>
+                    </optgroup>
+                    <optgroup label="🌊 Outros">
+                        <option value="coral">🪸 Coral</option>
+                        <option value="outro">❓ Outro</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <!-- LOCALIZAÇÃO -->
+            <div class="up-field">
+                <label class="up-label">📍 Localização</label>
+                <div class="up-loc-row">
+                    <!-- [JS-DADO] INPUT: localização registrada -->
+<input class="up-input" id="upLocInput" type="text" placeholder="Ex: Pantanal, Mato Grosso do Sul…" readonly>
+                    <button class="up-loc-btn" title="Selecionar no mapa" onclick="abrirLocMapa()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="white" opacity=".9"/>
+                            <circle cx="12" cy="9" r="2.5" fill="#0f4224"/>
+                        </svg>
+                    </button>
+                </div>
+                <div style="font-size:.7rem; color:var(--cinza-400); margin-top:4px;">
+                    Clique no 📍 para marcar o ponto exato no mapa
+                </div>
+            </div>
+
+        </div>
+
+        <div class="up-footer">
+            <button class="up-btn-cancel" onclick="fecharUpload()">Cancelar</button>
+            <button class="up-btn-post" onclick="publicarImagem()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="white"/></svg>
+                Publicar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ MODAL MAPA LOCALIZAÇÃO ═══════════ -->
+<div class="loc-overlay" id="modalLoc" onclick="fecharLocMapa(event)">
+    <div class="loc-modal" onclick="event.stopPropagation()">
+
+        <div class="loc-header">
+            <div class="loc-header-left">
+                <div class="loc-header-title">📍 Selecionar localização</div>
+                <div class="loc-header-sub">Clique no mapa para marcar onde você avistou o animal ou planta</div>
+            </div>
+            <button class="loc-close" onclick="fecharLocMapa()">✕</button>
+        </div>
+
+        <div id="locMap"></div>
+
+        <div class="loc-footer">
+            <div class="loc-selected" id="locSelectedLabel">
+                🗺️ Nenhum ponto selecionado ainda
+            </div>
+            <button class="loc-btn-confirm" id="locConfirmBtn" onclick="confirmarLoc()" disabled>
+                ✓ Confirmar localização
+            </button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <strong>Bio Interactive</strong> &bull; Plataforma de biodiversidade colaborativa &bull; 2026
+</footer>
+
+<script>
+// ══════════════════════════════════════════
+// MODAL UPLOAD
+// ══════════════════════════════════════════
+function abrirUpload() {
+    document.getElementById('modalUpload').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function fecharUpload(e) {
+    if (e && e.target !== document.getElementById('modalUpload')) return;
+    document.getElementById('modalUpload').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+function handleFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        const prev = document.getElementById('upPreview');
+        prev.src = e.target.result;
+        prev.classList.add('visible');
+        // Esconde ícone e texto do drop
+        document.querySelector('.up-drop-icon').style.display = 'none';
+        document.querySelector('.up-drop-title').style.display = 'none';
+        document.querySelector('.up-drop-sub').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('dropzone').classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    handleFile(file);
+}
+
+function publicarImagem() {
+    const especie = document.getElementById('upEspecie').value.trim();
+    const tipo    = document.getElementById('upTipo').value;
+    const loc     = document.getElementById('upLocInput').value.trim();
+    const preview = document.getElementById('upPreview');
+
+    if (!preview.classList.contains('visible')) {
+        mostrarToast('⚠️ Selecione uma imagem primeiro!', '#c0392b'); return;
+    }
+    if (!especie) {
+        mostrarToast('⚠️ Informe o nome da espécie!', '#c0392b'); return;
+    }
+    if (!tipo) {
+        mostrarToast('⚠️ Selecione o tipo de espécie!', '#c0392b'); return;
+    }
+    if (!loc) {
+        mostrarToast('⚠️ Selecione a localização no mapa!', '#c0392b'); return;
+    }
+
+    document.getElementById('modalUpload').classList.remove('open');
+    document.body.style.overflow = '';
+    mostrarToast('✅ Imagem publicada com sucesso!', '#1a6b3c');
+}
+
+// ══════════════════════════════════════════
+// MODAL MAPA LOCALIZAÇÃO
+// ══════════════════════════════════════════
+let locMap = null;
+let locMarker = null;
+let locLatLng = null;
+
+function abrirLocMapa() {
+    document.getElementById('modalLoc').classList.add('open');
+
+    // Inicializa mapa só uma vez
+    setTimeout(() => {
+        if (!locMap) {
+            locMap = L.map('locMap').setView([-15.5, -52], 4);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(locMap);
+
+            locMap.on('click', function(e) {
+                locLatLng = e.latlng;
+
+                // Ícone pin verde estilo Google Maps
+                const pinIcon = L.divIcon({
+                    className: '',
+                    html: `<svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="lg" cx="38%" cy="30%" r="65%">
+                                <stop offset="0%" stop-color="#2d9e5f"/>
+                                <stop offset="100%" stop-color="#0f4224"/>
+                            </radialGradient>
+                        </defs>
+                        <path d="M15 2C8.37 2 3 7.37 3 14c0 8.75 12 24 12 24s12-15.25 12-24C27 7.37 21.63 2 15 2z"
+                            fill="url(#lg)" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+                        <circle cx="15" cy="14" r="5.5" fill="white" opacity=".95"/>
+                        <circle cx="15" cy="14" r="3" fill="#1a6b3c" opacity=".85"/>
+                    </svg>`,
+                    iconSize: [30, 40],
+                    iconAnchor: [15, 40],
+                });
+
+                if (locMarker) locMap.removeLayer(locMarker);
+                locMarker = L.marker([locLatLng.lat, locLatLng.lng], { icon: pinIcon }).addTo(locMap);
+
+                // Reverse geocode via Nominatim
+                fetch(`https://nominatim.openstreetmap.org/reverse?lat=${locLatLng.lat}&lon=${locLatLng.lng}&format=json`)
+                    .then(r => r.json())
+                    .then(data => {
+                        const addr = data.address;
+                        const partes = [
+                            addr.city || addr.town || addr.village || addr.county,
+                            addr.state,
+                            addr.country
+                        ].filter(Boolean);
+                        const label = partes.join(', ');
+                        document.getElementById('locSelectedLabel').innerHTML =
+                            `📍 <b>${label || 'Local selecionado'}</b>`;
+                        document.getElementById('locConfirmBtn').disabled = false;
+                        locMap._selectedLabel = label;
+                    })
+                    .catch(() => {
+                        const label = `${locLatLng.lat.toFixed(4)}, ${locLatLng.lng.toFixed(4)}`;
+                        document.getElementById('locSelectedLabel').innerHTML = `📍 <b>${label}</b>`;
+                        document.getElementById('locConfirmBtn').disabled = false;
+                        locMap._selectedLabel = label;
+                    });
+            });
+        } else {
+            locMap.invalidateSize();
+        }
+    }, 100);
+}
+
+function fecharLocMapa(e) {
+    if (e && e.target !== document.getElementById('modalLoc')) return;
+    document.getElementById('modalLoc').classList.remove('open');
+}
+
+function confirmarLoc() {
+    const label = locMap._selectedLabel || '';
+    document.getElementById('upLocInput').value = label;
+    document.getElementById('modalLoc').classList.remove('open');
+    mostrarToast('📍 Localização confirmada!', '#1a6b3c');
+}
+
+// Toast helper
+function mostrarToast(msg, cor) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = `position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+        background:${cor};color:white;padding:12px 24px;border-radius:12px;
+        font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;
+        box-shadow:0 4px 20px rgba(0,0,0,.25);z-index:9999;
+        white-space:nowrap;animation:upPop .2s ease;`;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2800);
+}
+
+function toggleModal() {
+    document.getElementById('modalPerfil').classList.toggle('open');
+}
+function closeModal(e) {
+    document.getElementById('modalPerfil').classList.remove('open');
+}
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ─── DADOS DE EXEMPLO ───────────────────────────────────────────────────────
+const REGISTROS = [
+    {
+        id: 1,
+        especie: "Arara-azul",
+        emoji: "🦜",
+        usuario: "@carla.silva",
+        local: "Pantanal, MS",
+        lat: -17.72,
+        lng: -57.45,
+        tags: ["ave", "ameaçada", "pantanal"],
+        cor: "#1a6b3c",
+        rot: -4,
+    },
+    {
+        id: 2,
+        especie: "Onça-pintada",
+        emoji: "🐆",
+        usuario: "@marcos.bio",
+        local: "Serra do Cipó, MG",
+        lat: -19.35,
+        lng: -43.6,
+        tags: ["mamífero", "ameaçada"],
+        cor: "#5a3a00",
+        rot: 3,
+    },
+    {
+        id: 3,
+        especie: "Boto-cor-de-rosa",
+        emoji: "🐬",
+        usuario: "@natureza.br",
+        local: "Rio Amazonas, AM",
+        lat: -3.1,
+        lng: -60.02,
+        tags: ["mamífero", "aquático", "amazônia"],
+        cor: "#7a2a4a",
+        rot: -2,
+    },
+    {
+        id: 4,
+        especie: "Capivara",
+        emoji: "🦦",
+        usuario: "@paula.wild",
+        local: "Parque Estadual, SP",
+        lat: -23.55,
+        lng: -46.63,
+        tags: ["mamífero", "semi-aquático"],
+        cor: "#4a3010",
+        rot: 5,
+    },
+    {
+        id: 5,
+        especie: "Tamanduá-bandeira",
+        emoji: "🐜",
+        usuario: "@biobr",
+        local: "Chapada dos Veadeiros, GO",
+        lat: -14.13,
+        lng: -47.68,
+        tags: ["mamífero", "cerrado", "ameaçada"],
+        cor: "#3a4a10",
+        rot: -3,
+    },
+];
+
+// ─── MAPA LEAFLET ────────────────────────────────────────────────────────────
+const map = L.map('map').setView([-15.5, -52], 4);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+// Pin estilo Google Maps — só o SVG teardrop, cor do registro
+function polaroidIcon(registro) {
+    const c = registro.cor || '#1a6b3c';
+    const id = registro.id;
+    const html = `
+        <div style="filter: drop-shadow(0 3px 6px rgba(0,0,0,.45));">
+            <svg width="36" height="48" viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="pg${id}" cx="38%" cy="30%" r="65%">
+                        <stop offset="0%" stop-color="${c}" stop-opacity="1"/>
+                        <stop offset="100%" stop-color="${c}" stop-opacity="0.7"/>
+                    </radialGradient>
+                </defs>
+                <!-- Corpo teardrop -->
+                <path d="M18 2C9.163 2 2 9.163 2 18C2 28 18 46 18 46C18 46 34 28 34 18C34 9.163 26.837 2 18 2Z"
+                    fill="url(#pg${id})"
+                    stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+                <!-- Brilho -->
+                <ellipse cx="13" cy="12" rx="4.5" ry="2.8"
+                    fill="rgba(255,255,255,0.3)" transform="rotate(-20,13,12)"/>
+                <!-- Círculo branco -->
+                <circle cx="18" cy="18" r="6.5" fill="white" opacity="0.95"/>
+                <!-- Ponto interno -->
+                <circle cx="18" cy="18" r="3.5" fill="${c}" opacity="0.85"/>
+            </svg>
+        </div>
+    `;
+    return L.divIcon({
+        className: '',
+        html,
+        iconSize:    [36, 48],
+        iconAnchor:  [18, 48],
+        popupAnchor: [0, -52],
+    });
+}
+
+// Popup com polaroid ao clicar
+function popupHTML(r) {
+    return `
+        <div style="font-family:'DM Sans',sans-serif; width:220px;">
+            <!-- Polaroid -->
+            <div style="
+                background:white;
+                padding:10px 10px 28px;
+                transform:rotate(${r.rot * 0.5}deg);
+                margin:14px auto 0;
+                width:160px;
+                box-shadow:0 3px 10px rgba(0,0,0,.15);
+            ">
+                <div style="
+                    background:${r.cor}22;
+                    border:1px solid ${r.cor}33;
+                    height:110px;
+                    border-radius:2px;
+                    display:flex; align-items:center; justify-content:center;
+                    font-size:48px;
+                ">
+                    ${r.emoji}
+                </div>
+                <div style="
+                    margin-top:6px; font-size:10px; text-align:center;
+                    color:#444; font-weight:600; font-family:'DM Sans',sans-serif;
+                ">
+                    ${r.especie}
+                </div>
+            </div>
+            <!-- Infos -->
+            <div style="padding:8px 16px 14px;">
+                <div style="font-size:.72rem; color:#888; margin-bottom:4px;">${r.usuario}</div>
+                <div style="font-size:.8rem; color:#1a6b3c; font-weight:700; margin-bottom:8px;">📍 ${r.local}</div>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    ${r.tags.map(t => `<span style="
+                        font-size:.62rem; font-weight:700;
+                        padding:2px 8px; border-radius:12px;
+                        background:#e8f5ed; color:#0f4224;
+                    ">${t}</span>`).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// Adiciona markers ao mapa
+const markersGroup = L.layerGroup().addTo(map);
+
+REGISTROS.forEach(r => {
+    L.marker([r.lat, r.lng], { icon: polaroidIcon(r) })
+        .addTo(markersGroup)
+        .bindPopup(popupHTML(r), { maxWidth: 230, minWidth: 220 });
+});
+
+// Atualiza badge
+document.getElementById('mapBadge').textContent = REGISTROS.length + ' registro' + (REGISTROS.length !== 1 ? 's' : '') + ' no mapa';
+
+// ─── GALERIA ─────────────────────────────────────────────────────────────────
+const grid = document.getElementById('galleryGrid');
+
+REGISTROS.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'gallery-card';
+    card.innerHTML = `
+        <div class="card-img" style="background: ${r.cor}18;">
+            <span style="font-size:2.8rem;">${r.emoji}</span>
+        </div>
+        <div class="card-body">
+            <div class="card-user">${r.usuario}</div>
+            <div class="card-loc">📍 ${r.local}</div>
+            <div class="card-tags">
+                ${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+            </div>
+        </div>
+    `;
+    // Clique na card voa para o ponto no mapa
+    card.addEventListener('click', () => {
+        map.flyTo([r.lat, r.lng], 7, { duration: 1.2 });
+        document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+            markersGroup.eachLayer(layer => {
+                if (layer.getLatLng &&
+                    Math.abs(layer.getLatLng().lat - r.lat) < 0.001) {
+                    layer.openPopup();
+                }
+            });
+        }, 1300);
+    });
+    grid.appendChild(card);
+});
+</script>
+</body>
+</html>
